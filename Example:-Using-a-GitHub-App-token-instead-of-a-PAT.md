@@ -13,11 +13,12 @@ Private key must be in PKCS#8 format — convert from OpenSSH with `ssh-keygen -
 ```
   - name: Generate GitHub token
     id: generate_token
-    uses: actions/create-github-app-token@v2
+    uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
     with:
       app-id: ${{ secrets.YOUR_APP_CLIENT_ID }}
       private-key: ${{ secrets.YOUR_APP_PRIVATE_KEY }}
-  - uses: Cyclenerd/hcloud-github-runner@v1
+
+  - uses: wydler/hcloud-self-hosted-github-runner@c2a407295a3f3ccf0ca7473d0489849a8fd71354  # 1.0.0
     with:
       mode: create
       github_token: ${{ steps.generate_token.outputs.token }}
