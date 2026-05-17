@@ -11,14 +11,16 @@ on:
 jobs:
   create-runner:
     name: Create Runner
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+
     outputs:
       label: ${{ steps.create-runner.outputs.label }}
       server_id: ${{ steps.create-runner.outputs.server_id }}
+
     steps:
       - name: Create runner
         id: create-runner
-        uses: Cyclenerd/hcloud-github-runner@v1
+        uses: wydler/hcloud-self-hosted-github-runner@c2a407295a3f3ccf0ca7473d0489849a8fd71354  # 1.0.0
         with:
           mode: create
           github_token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
@@ -36,12 +38,15 @@ jobs:
     needs:
       - create-runner # required to get output from the create-runner job
     runs-on: ${{ needs.create-runner.outputs.label }}
+
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
       - name: Login to GitHub container registry 🏭
         # https://docs.docker.com/reference/cli/docker/login/
         run: docker login ghcr.io -u "${{ github.repository_owner }}" -p "${{ secrets.github_token }}"
+
       - name: Build Container image 🧪
         # https://docs.docker.com/reference/cli/docker/buildx/build/
         # Replace "ghcr.io/cyclenerd/hcloud-github-runner:example"
@@ -56,11 +61,12 @@ jobs:
     needs:
       - create-runner # required to get output from the create-runner job
       - build # required to wait when the main job is done
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: ${{ always() }} # required to stop the runner even if the error happened in the previous jobs
+
     steps:
       - name: Delete runner
-        uses: Cyclenerd/hcloud-github-runner@v1
+        uses: wydler/hcloud-self-hosted-github-runner@c2a407295a3f3ccf0ca7473d0489849a8fd71354  # 1.0.0
         with:
           mode: delete
           github_token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
