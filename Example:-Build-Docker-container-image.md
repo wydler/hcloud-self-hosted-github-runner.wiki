@@ -5,8 +5,10 @@ Image used: `docker-ce` [Hetzner Cloud Docker CE App](https://docs.hetzner.com/c
 ```yml
 name: "Docker"
 
+
 on:
   workflow_dispatch:
+
 
 jobs:
   create-runner:
@@ -33,6 +35,7 @@ jobs:
           # Add SSH key to disable root password generation and email notifications
           # ssh_key: 123
 
+
   build:
     name: Build Image
     needs:
@@ -55,6 +58,7 @@ jobs:
             --file "Dockerfile" \
             --tag "ghcr.io/cyclenerd/hcloud-github-runner:example" \
             --push
+
 
   delete-runner:
     name: Delete Runner
