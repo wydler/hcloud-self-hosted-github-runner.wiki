@@ -5,8 +5,10 @@ Image used: `rocky-9` Rocky Linux 9
 ```yml
 name: "Podman"
 
+
 on:
   workflow_dispatch:
+
 
 jobs:
   create-runner:
@@ -15,6 +17,7 @@ jobs:
     outputs:
       label: ${{ steps.create-runner.outputs.label }}
       server_id: ${{ steps.create-runner.outputs.server_id }}
+
     steps:
       - name: Create runner
         id: create-runner
@@ -32,26 +35,31 @@ jobs:
           # Add SSH key to disable root password generation and email notifications
           # ssh_key: 123
 
+
   build:
     name: Build Image
     needs:
       - create-runner # required to get output from the create-runner job
     runs-on: ${{ needs.create-runner.outputs.label }}
+
     steps:
-      - name: Checkout 🛎️
+      - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-      - name: Login to GitHub container registry 🏭
+      - name: Login to GitHub container registry
         # https://docs.docker.com/reference/cli/docker/login/
         run: podman login ghcr.io -u "${{ github.repository_owner }}" -p "${{ secrets.github_token }}"
-      - name: Build Container image 🧪
+
+      - name: Build Container image
         # Replace "ghcr.io/cyclenerd/hcloud-github-runner:example"
         run: |
           podman build . \
             --file "Dockerfile" \
             --tag "ghcr.io/cyclenerd/hcloud-github-runner:example"
-      - name: Push Container image 📤
+
+      - name: Push Container image
         # Replace "ghcr.io/cyclenerd/hcloud-github-runner:example"
         run: podman push "ghcr.io/cyclenerd/hcloud-github-runner:example"
+
 
   delete-runner:
     name: Delete Runner
